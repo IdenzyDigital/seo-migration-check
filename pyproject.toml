@@ -9,7 +9,7 @@ description = "Check a website before and after an SEO migration: redirects, met
 readme = "README.md"
 license = { text = "MIT" }
 authors = [{ name = "Idenzy Digital" }]
-requires-python = ">=3.9"
+requires-python = ">=3.10"
 dependencies = ["beautifulsoup4>=4.9", "lxml>=4.6"]
 keywords = ["seo", "technical-seo", "site-migration", "redirects", "website-migration", "seo-audit"]
 classifiers = [

@@ -41,12 +41,12 @@ collapsed into one row.
 ## Install
 
 ```bash
-pip install git+https://github.com/IdenzyDigital/seo-migration-check@v0.1.0
+pip install git+https://github.com/IdenzyDigital/seo-migration-check@v0.1.1
 ```
 
 (A PyPI package — `pip install seo-migration-check` — is on the way.)
 
-Python 3.9+. Dependencies: `beautifulsoup4`, `lxml`.
+Python 3.10+. Dependencies: `beautifulsoup4`, `lxml`.
 
 ## Three ways to use it
 
