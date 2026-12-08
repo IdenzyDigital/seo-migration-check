@@ -1,0 +1,85 @@
+name: SEO Migration Check
+description: Compare a site before and after a migration (or staging vs production) and fail on SEO regressions.
+author: Idenzy Digital
+branding:
+  icon: check-circle
+  color: blue
+
+inputs:
+  old:
+    description: Snapshot file or address of the site before the change (usually production).
+    required: true
+  new:
+    description: Snapshot file or address of the site after the change (staging or the new site).
+    required: true
+  sitemap:
+    description: Sitemap path(s) of the old site, space-separated (e.g. "/sitemap.xml").
+    required: false
+    default: /sitemap.xml
+  map:
+    description: Path to a CSV of old_url,new_url pairs for pages whose address changes.
+    required: false
+    default: ""
+  check-redirects:
+    description: "true" to also check that mapped old URLs redirect correctly on the new site.
+    required: false
+    default: "false"
+  new-auth:
+    description: user:password for a password-protected staging site (use a secret).
+    required: false
+    default: ""
+  ignore:
+    description: Comma-separated fields to skip (e.g. "robots" when staging is noindex on purpose).
+    required: false
+    default: ""
+  fail-on:
+    description: critical | warning | info | never
+    required: false
+    default: warning
+  report:
+    description: Where to write the HTML report.
+    required: false
+    default: seo-migration-report.html
+  args:
+    description: Extra command line arguments.
+    required: false
+    default: ""
+
+outputs:
+  report:
+    description: Path of the HTML report.
+    value: ${{ inputs.report }}
+
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-python@v5
+      with:
+        python-version: "3.12"
+    - name: Install
+      shell: bash
+      run: pip install --quiet "${{ github.action_path }}"
+    - name: Run SEO Migration Check
+      shell: bash
+      env:
+        OLD: ${{ inputs.old }}
+        NEW: ${{ inputs.new }}
+        SITEMAPS: ${{ inputs.sitemap }}
+        MAP: ${{ inputs.map }}
+        CHECK_REDIRECTS: ${{ inputs.check-redirects }}
+        NEW_AUTH: ${{ inputs.new-auth }}
+        IGNORE: ${{ inputs.ignore }}
+        FAIL_ON: ${{ inputs.fail-on }}
+        REPORT: ${{ inputs.report }}
+        EXTRA: ${{ inputs.args }}
+      run: |
+        set -o pipefail
+        cmd=(seo-migration-check compare "$OLD" "$NEW" --fail-on "$FAIL_ON" --report "$REPORT" --markdown "$GITHUB_STEP_SUMMARY")
+        for s in $SITEMAPS; do cmd+=(-s "$s"); done
+        [ -n "$MAP" ] && cmd+=(--map "$MAP")
+        [ "$CHECK_REDIRECTS" = "true" ] && cmd+=(--check-redirects)
+        [ -n "$NEW_AUTH" ] && cmd+=(--new-auth "$NEW_AUTH")
+        [ -n "$IGNORE" ] && cmd+=(--ignore "$IGNORE")
+        # shellcheck disable=SC2206
+        [ -n "$EXTRA" ] && cmd+=($EXTRA)
+        "${cmd[@]}"

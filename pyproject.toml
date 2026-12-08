@@ -1,0 +1,36 @@
+[build-system]
+requires = ["setuptools>=64"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "seo-migration-check"
+dynamic = ["version"]
+description = "Check a website before and after an SEO migration: redirects, metadata, content and structured data."
+readme = "README.md"
+license = { text = "MIT" }
+authors = [{ name = "Idenzy Digital" }]
+requires-python = ">=3.9"
+dependencies = ["beautifulsoup4>=4.9", "lxml>=4.6"]
+keywords = ["seo", "technical-seo", "site-migration", "redirects", "website-migration", "seo-audit"]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Environment :: Console",
+    "Intended Audience :: Developers",
+    "License :: OSI Approved :: MIT License",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3",
+    "Topic :: Internet :: WWW/HTTP :: Site Management",
+]
+
+[project.urls]
+Homepage = "https://github.com/IdenzyDigital/seo-migration-check"
+Issues = "https://github.com/IdenzyDigital/seo-migration-check/issues"
+
+[project.scripts]
+seo-migration-check = "seo_migration_check.cli:main"
+
+[tool.setuptools.dynamic]
+version = { attr = "seo_migration_check.__version__" }
+
+[tool.setuptools.packages.find]
+where = ["src"]
